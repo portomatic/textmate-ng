@@ -400,8 +400,9 @@ unpacks to `$WORK/unpacked` and checks it), add:
    manifest it would sign. Run it before and after; paste the output in the
    commit.
 
-The `expires` value: 35 days from `issued`. `bin/release` re-signs the manifest
-every release; if a month passes without a release, run
+The `expires` value: 90 days from `issued` (35 until 2026-11; beta.1 lapsed).
+`bin/release` re-signs the manifest every release; if ~11 weeks pass without a
+release, run
 `bin/release --resign-manifest` (add it) to refresh the expiry without publishing
 anything. Put that in the handoff's release checklist.
 
@@ -499,7 +500,7 @@ the feature is not done.
   one bogus value disables updates permanently and silently. A guard that
   converts into a durable denial of service by writing a preference is not
   clearly better than the freeze it prevents. What bounds the freeze today is the
-  35-day `expires`, which is why `--resign-manifest` exists and why letting it
+  90-day `expires`, which is why `--resign-manifest` exists and why letting it
   lapse is a real thing to avoid rather than housekeeping. Revisit if the manifest
   ever gains a monotonic counter of its own, which is the honest fix.
 

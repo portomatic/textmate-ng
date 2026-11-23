@@ -149,7 +149,7 @@ class SoftwareUpdate: NSObject, @unchecked Sendable {
 	// after the signature would pass: right key, right hash, right bundle, right
 	// Team ID. The version comparison is the only thing in the chain that knows
 	// the difference between an update and a downgrade, and the expiry in the
-	// manifest is what stops that replay lasting longer than 35 days.
+	// manifest is what stops that replay lasting longer than 90 days.
 	//
 	// **This deliberately duplicates the `backgroundCheck && ordering !=
 	// .orderedAscending` early return in -presentUIForBackgroundCheck:.** That one

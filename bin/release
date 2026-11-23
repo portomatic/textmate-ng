@@ -59,8 +59,8 @@ gh auth status --active >/dev/null 2>&1 || { echo "error: the active gh account 
 # ============================================================
 #
 # The client refuses a manifest past its `expires`, which is what stops a CDN
-# replaying a stale one forever. That protection has a cost: if more than a month
-# goes by without a release, the *current* manifest lapses and every user is told
+# replaying a stale one forever. That protection has a cost: if more than 90 days
+# go by without a release, the *current* manifest lapses and every user is told
 # the update check failed. This republishes the same manifest with new dates.
 #
 # It changes nothing about which build is offered — same version, same URL, same
@@ -80,7 +80,7 @@ wrapper = json.load(open(sys.argv[1]))
 inner = json.loads(base64.b64decode(wrapper["manifest"]))
 now = datetime.datetime.now(datetime.timezone.utc)
 inner["issued"]  = now.strftime("%Y-%m-%dT%H:%M:%SZ")
-inner["expires"] = (now + datetime.timedelta(days=35)).strftime("%Y-%m-%dT%H:%M:%SZ")
+inner["expires"] = (now + datetime.timedelta(days=90)).strftime("%Y-%m-%dT%H:%M:%SZ")
 # separators matter only in that the bytes written here are the bytes signed;
 # the client verifies before parsing and never re-serialises.
 open(sys.argv[2], "w").write(json.dumps(inner, separators=(",", ":")))
@@ -400,12 +400,13 @@ TBZ_SIZE=$(stat -f %z "$TBZ")
 REPO=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
 TBZ_URL="https://github.com/$REPO/releases/download/$TAG/$(basename "$TBZ")"
 
-# 35 days. The client refuses an expired manifest, which is what stops a CDN
+# 90 days. The client refuses an expired manifest, which is what stops a CDN
 # replaying a stale-but-validly-signed one forever and pinning users to a build
-# with a known hole. If more than a month passes without a release, run
-# `bin/release --resign-manifest` rather than letting it lapse.
+# with a known hole. If more than ~11 weeks pass without a release, run
+# `bin/release --resign-manifest` rather than letting it lapse. (Was 35 days
+# until beta.1 lapsed unnoticed; the replay window is the price of the longer gap.)
 ISSUED=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-EXPIRES=$(date -u -v+35d +%Y-%m-%dT%H:%M:%SZ)
+EXPIRES=$(date -u -v+90d +%Y-%m-%dT%H:%M:%SZ)
 
 # **Read out of the app, never written here.** This used to be the literal "15.0",
 # a second copy of ide/seed_xcodeproj.rb's DEPLOY_TGT with nothing keeping the two
