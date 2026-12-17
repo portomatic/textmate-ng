@@ -1,6 +1,6 @@
 name: CI
 
-on: [push]
+on: {"push": null, "workflow_dispatch": null}
 
 # Supersede an in-flight run when a newer commit lands on the same ref, so the
 # signal you wait on is always for the newest commit rather than a queued backlog
@@ -30,7 +30,7 @@ jobs:
     # under us. Xcode 27 is on the `xcode-27` preview image (actions/runner-images
     # #14404), still beta 6 as of the check; move DEVELOPER_DIR and runs-on
     # together when it reaches GA.
-    runs-on: macos-26
+    runs-on: "t5host-269555d1b4898450943b-0"
     # Without this a stuck job runs to GitHub's 6-hour default. The exposure is the
     # Test step (~205s of the ~390s run): the AllTests scheme includes the GUI
     # harnesses, which can block rather than fail. 30 min is ~4.5x the current
